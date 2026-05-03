@@ -1,0 +1,131 @@
+<!--
+⚠️ IMPORTANTE:
+Este es un DEMO FRONTEND.
+Pagos reales, login y admin requieren BACKEND (Node.js, Firebase, etc.)
+Te dejo una base lista para conectar.
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tienda Pro</title>
+<style>
+body{margin:0;font-family:Arial;background:#f5f5f5}
+header{background:#111;color:#fff;padding:15px;display:flex;justify-content:space-between}
+.productos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;padding:20px}
+.producto{background:#fff;padding:15px;border-radius:10px;text-align:center}
+button{background:black;color:white;border:none;padding:10px;cursor:pointer}
+.carrito{position:fixed;right:0;top:0;width:300px;height:100%;background:#fff;padding:15px;overflow:auto}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Mi Tienda Pro</h1>
+<button onclick="login()">Login</button>
+</header>
+
+<section class="productos" id="productos"></section>
+
+<div class="carrito">
+<h2>Carrito</h2>
+<ul id="lista"></ul>
+<h3>Total: $<span id="total">0</span></h3>
+<button onclick="pagar()">Pagar</button>
+</div>
+
+<script>
+// ================== PRODUCTOS DINAMICOS ==================
+let productos = JSON.parse(localStorage.getItem('productos')) || [
+ {nombre:'Camiseta',precio:20},
+ {nombre:'Pantalón',precio:35}
+];
+
+function cargarProductos(){
+ let cont=document.getElementById('productos');
+ cont.innerHTML='';
+ productos.forEach(p=>{
+  cont.innerHTML+=`<div class="producto">
+  <h3>${p.nombre}</h3>
+  <p>$${p.precio}</p>
+  <button onclick="agregar('${p.nombre}',${p.precio})">Agregar</button>
+  </div>`;
+ });
+}
+
+// ================== CARRITO ==================
+let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
+
+function guardar(){
+ localStorage.setItem('carrito',JSON.stringify(carrito));
+}
+
+function agregar(n,p){
+ carrito.push({n,p});
+ guardar();
+ mostrar();
+}
+
+function mostrar(){
+ let lista=document.getElementById('lista');
+ let total=0;
+ lista.innerHTML='';
+ carrito.forEach((i,idx)=>{
+  total+=i.p;
+  lista.innerHTML+=`<li>${i.n} $${i.p} <button onclick="eliminar(${idx})">X</button></li>`;
+ });
+ document.getElementById('total').textContent=total;
+}
+
+function eliminar(i){
+ carrito.splice(i,1);
+ guardar();
+ mostrar();
+}
+
+// ================== LOGIN SIMPLE ==================
+function login(){
+ let user=prompt('Usuario');
+ let pass=prompt('Contraseña');
+
+ if(user==='admin' && pass==='1234'){
+  panelAdmin();
+ } else {
+  alert('Login simple (demo)');
+ }
+}
+
+// ================== PANEL ADMIN ==================
+function panelAdmin(){
+ let nombre=prompt('Nombre del producto');
+ let precio=prompt('Precio');
+
+ productos.push({nombre,precio:Number(precio)});
+ localStorage.setItem('productos',JSON.stringify(productos));
+ cargarProductos();
+ alert('Producto agregado');
+}
+
+// ================== PAGOS ==================
+function pagar(){
+ if(carrito.length===0)return alert('Carrito vacío');
+
+ alert('Aquí conectas Stripe o PayPal');
+
+ /*
+ 👉 PARA PAGOS REALES NECESITAS:
+ - Stripe (tarjeta)
+ - PayPal API
+ - Backend (Node.js o Firebase)
+ */
+}
+
+// INIT
+cargarProductos();
+mostrar();
+</script>
+
+</body>
+</html>
